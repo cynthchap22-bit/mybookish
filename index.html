@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bookish</title>
+<meta name="claude:search" content="A phone-first personal book tracker with a soft storybook look. Three shelves (want to read, reading now, finished), progress percentage, 1 to 5 star ratings, short reviews, books finished per month and favourite genre. Pick a colour theme by mood and a mascot: animals, sweet treats or hot drinks. Data stays in the viewer’s browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&display=swap">
+<style>
+:root{--bg:#fbf7f1;--panel:#fffdfa;--ink:#2b2438;--mute:#7a7287;--line:#eadfd3;--brand:#4a2f7f;--brand-ink:#fff;--star:#d9962b;--hero:#f1e6d8;color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-eff="dark"]{--bg:#17131f;--panel:#211b2d;--ink:#efeaf7;--mute:#a79fba;--line:#372f48;--brand:#b9a2f0;--brand-ink:#1a1230;--star:#f0b43a;--hero:#2a2140;color-scheme:dark}
+:root[data-mood="rose"]{--bg:#fdf4f6;--panel:#fffafb;--ink:#3a1f2b;--mute:#85616f;--line:#f0d6de;--brand:#a8325e;--brand-ink:#fff;--star:#d9962b;--hero:#f8dde5;color-scheme:light}
+:root[data-mood="rose"][data-eff="dark"]{--bg:#1f1218;--panel:#2b1a22;--ink:#f7e8ee;--mute:#c39aab;--line:#4a2b38;--brand:#f08aae;--brand-ink:#3a0f20;--star:#f0b43a;--hero:#3a1f2b;color-scheme:dark}
+:root[data-mood="forest"]{--bg:#f2f6f0;--panel:#fcfefb;--ink:#1d2e23;--mute:#5f7766;--line:#d6e3d6;--brand:#2e6a45;--brand-ink:#fff;--star:#c98a0b;--hero:#dcebd9;color-scheme:light}
+:root[data-mood="forest"][data-eff="dark"]{--bg:#101a14;--panel:#19271e;--ink:#e6f2ea;--mute:#93b09c;--line:#2a4032;--brand:#7fd1a0;--brand-ink:#0c2616;--star:#f0b43a;--hero:#1d3326;color-scheme:dark}
+:root[data-mood="midnight"]{--bg:#eef1fb;--panel:#fbfcff;--ink:#172042;--mute:#5a6590;--line:#d3d9f0;--brand:#3c55b8;--brand-ink:#fff;--star:#c98a0b;--hero:#d6defa;color-scheme:light}
+:root[data-mood="midnight"][data-eff="dark"]{--bg:#0e1322;--panel:#171e35;--ink:#e9edf9;--mute:#94a0c2;--line:#29335a;--brand:#86a8ff;--brand-ink:#0a1330;--star:#f0b43a;--hero:#1b2650;color-scheme:dark}
+:root[data-mood="sunrise"]{--bg:#fff8ec;--panel:#fffdf8;--ink:#3b2a14;--mute:#8a724b;--line:#f1dfbc;--brand:#b8520c;--brand-ink:#fff;--star:#c98a0b;--hero:#fde6bd;color-scheme:light}
+:root[data-mood="sunrise"][data-eff="dark"]{--bg:#1f1608;--panel:#2b200f;--ink:#fbeed6;--mute:#c7a876;--line:#4a3817;--brand:#f2a04a;--brand-ink:#301800;--star:#f0b43a;--hero:#3a2a10;color-scheme:dark}
+:root[data-mood="ocean"]{--bg:#eef6fa;--panel:#fbfeff;--ink:#14303d;--mute:#55788a;--line:#d0e3ec;--brand:#17688a;--brand-ink:#fff;--star:#c98a0b;--hero:#cfe6f1;color-scheme:light}
+:root[data-mood="ocean"][data-eff="dark"]{--bg:#0c1a22;--panel:#14262f;--ink:#e2f0f6;--mute:#8fb0c0;--line:#23404d;--brand:#5cc0e8;--brand-ink:#06222e;--star:#f0b43a;--hero:#17323e;color-scheme:dark}
+:root[data-mood="mocha"]{--bg:#f6efe9;--panel:#fffbf8;--ink:#33231a;--mute:#7f6757;--line:#e6d6c9;--brand:#6b3f26;--brand-ink:#fff;--star:#c98a0b;--hero:#ead9c9;color-scheme:light}
+:root[data-mood="mocha"][data-eff="dark"]{--bg:#1a120d;--panel:#261a13;--ink:#f3e6dc;--mute:#bf9f8a;--line:#43302a;--brand:#d9a37a;--brand-ink:#2a160a;--star:#f0b43a;--hero:#33241b;color-scheme:dark}
+[data-eff="dark"] #mascot svg,[data-eff="dark"] #pv svg,[data-eff="dark"] .opt svg{filter:brightness(1.25) drop-shadow(0 0 2px rgba(255,255,255,.5));background:radial-gradient(circle,rgba(255,255,255,.14) 0 58%,transparent 62%)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{background:linear-gradient(var(--hero),var(--bg));padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);color:var(--brand);font-size:18px;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.hi{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.hi p{margin:14px 0 0;color:var(--mute)}
+h1{font:600 46px/1.05 Literata,Georgia,serif;margin:2px 0 4px;color:var(--brand)}
+#mascot svg{width:130px;height:130px;display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(40,30,60,.07)}
+.lbl{color:var(--brand);font-weight:500;font-size:14px}
+.t{font:600 19px/1.3 Literata,Georgia,serif;margin:2px 0 0}
+.meta{color:var(--mute);font-size:14px}
+.pb{display:flex;align-items:center;gap:10px;margin-top:10px}
+.pb i{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pb i b{display:block;height:100%;background:var(--brand);border-radius:9px}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row b{font:600 26px/1.1 Literata,Georgia,serif}.row span{display:block;color:var(--mute);font-size:13px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:64px;margin-top:10px}
+.m{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
+.m i{display:block;width:100%;background:var(--brand);opacity:.45;border-radius:3px 3px 0 0;min-height:2px}
+.main{padding:0 16px 48px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;font:inherit;font-weight:500;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:9px 4px;color:var(--mute);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:60px;resize:vertical}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{font:inherit;font-weight:500;background:var(--brand);color:var(--brand-ink);border:0;border-radius:99px;padding:10px 18px;cursor:pointer;min-height:44px}
+.btn.ghost{background:none;color:var(--mute);border:1px solid var(--line)}
+.bar{display:flex;gap:8px;margin-bottom:12px}.bar input{flex:1}
+form{display:grid;gap:10px}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:3px}
+.prog{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.prog input[type=range]{padding:0;border:0;background:none;accent-color:var(--brand)}
+.prog span{min-width:3.2em;text-align:right;font-weight:600}
+.stars{display:flex;gap:2px;margin:8px 0}
+.stars button{background:none;border:0;font-size:28px;line-height:1;color:var(--line);cursor:pointer;padding:2px 3px}
+.stars button.on{color:var(--star)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts select{width:auto;flex:1 1 140px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px;border:1px dashed var(--line);border-radius:16px}
+.err{color:#c0334a;font-size:13px;margin:8px 0 0}
+h2{font:600 18px/1.3 Literata,Georgia,serif;margin:4px 0 8px}
+.pv{text-align:center}#pv svg{width:110px;height:110px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 4px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;text-align:center;min-height:44px}
+.opt[aria-pressed="true"]{border-color:var(--brand)}
+.opt svg{width:64px;height:64px;display:block;margin:0 auto 2px}
+.sw{display:flex;gap:4px;justify-content:center;margin:2px 0 6px}.sw i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.screen{display:none}
+body[data-view="home"] #home,body[data-view="shelf"] #shelf,body[data-view="finish"] #finish,body[data-view="add"] #add,body[data-view="style"] #style{display:block}
+.pg{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.h1s{font:600 30px/1.15 Literata,Georgia,serif;color:var(--brand);margin:12px 0}
+.shelf{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.shelf .cnt{color:var(--brand);font-weight:600;white-space:nowrap}
+.card[data-go]{cursor:pointer}
+.stars.ro{font-size:22px;margin:8px 0;gap:2px}
+.rev{margin:8px 0;font-style:italic}
+.homebtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--panel);box-shadow:0 1px 6px rgba(0,0,0,.14);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.homebtn svg{width:42px;height:42px;overflow:visible}
+.smoke circle{animation:puff 2.8s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+.smoke .s2{animation-delay:.9s}.smoke .s3{animation-delay:1.8s}
+@keyframes puff{0%{transform:translate(0,5px) scale(.5);opacity:0}25%{opacity:.85}100%{transform:translate(4px,-9px) scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.smoke circle{animation:none;opacity:.7}}
+.eyes{animation:blink 5.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mo{opacity:0;animation:mo 9s infinite}.mc{animation:mc 9s infinite}
+@keyframes mo{0%,60%{opacity:0}63%,80%{opacity:1}83%,100%{opacity:0}}
+@keyframes mc{0%,60%{opacity:1}63%,80%{opacity:0}83%,100%{opacity:1}}
+.steam{animation:steam 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.steam.s2{animation-delay:1.4s}
+@keyframes steam{0%{opacity:.15;transform:translateY(4px) scaleY(.8)}50%{opacity:.9;transform:translateY(-2px) scaleY(1.1)}100%{opacity:.15;transform:translateY(-8px) scaleY(.8)}}
+.wave{animation:wave 8s infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wave{0%,68%,100%{transform:translate(0,0) rotate(0)}72%{transform:translate(8px,-30px) rotate(-18deg)}76%{transform:translate(8px,-30px) rotate(18deg)}80%{transform:translate(8px,-30px) rotate(-18deg)}84%{transform:translate(8px,-30px) rotate(18deg)}90%{transform:translate(0,0) rotate(0)}}
+.flap{animation:flap 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 15%}.flap.f2{animation-name:flap2}
+@keyframes flap{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(16deg)}80%{transform:rotate(-4deg)}85%{transform:rotate(14deg)}90%{transform:rotate(0)}}
+@keyframes flap2{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-16deg)}80%{transform:rotate(4deg)}85%{transform:rotate(-14deg)}90%{transform:rotate(0)}}
+.bub{animation:bub 4s ease-in infinite;transform-box:fill-box;transform-origin:center}.bub.b2{animation-delay:1.3s}.bub.b3{animation-delay:2.4s}
+@keyframes bub{0%{transform:translateY(10px) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-16px) scale(1);opacity:0}}
+.tail{animation:tail 3s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
+@keyframes tail{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+.opt svg *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.eyes,.mc,.mo,.steam,.wave,.flap,.bub,.tail{animation:none}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="home" class="screen">
+<div class="hero"><div class="wrap">
+  <div class="top"><button class="round" id="stylebtn" data-go="style" type="button" aria-label="Open style settings">✦</button></div>
+  <div class="hi"><div><p id="greet"></p><h1>Bookish</h1><span class="meta">Every page counts</span></div><div id="mascot" aria-hidden="true"></div></div>
+</div></div>
+<div class="wrap main">
+  <div class="card" id="cont" data-go="reading"></div>
+  <div class="card" id="year"></div>
+  <h2>My shelves</h2>
+  <div id="shelves"></div>
+  <button class="btn" data-go="add" type="button">Add a book</button>
+</div></div>
+
+<div id="shelf" class="screen"><div class="wrap main pg">
+  <button class="homebtn" data-go="" type="button" aria-label="Back to Bookish home"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="smoke" fill="#b9b3c8"><circle class="s1" cx="44" cy="14" r="3"/><circle class="s2" cx="46" cy="10" r="2.6"/><circle class="s3" cx="44" cy="6" r="2.2"/></g><rect x="40" y="16" width="8" height="16" rx="1.5" fill="#b9744f"/><rect x="39" y="15" width="10" height="3" rx="1.5" fill="#9a5a3a"/><rect x="12" y="30" width="40" height="26" rx="4" fill="#fff3e0"/><path d="M7 33L32 12l25 21q1 3-3 3H10q-4 0-3-3z" style="fill:var(--brand)"/><rect x="38" y="40" width="9" height="9" rx="2" fill="#ffd36e"/><path d="M42.5 40v9M38 44.5h9" stroke="#e8a93a" stroke-width="1.2"/><path d="M19 56V45a5 5 0 0 1 10 0v11z" fill="#8a5a3c"/><circle cx="26" cy="50" r="1" fill="#ffd36e"/><circle cx="14" cy="55" r="3.5" fill="#7fc48f"/><circle cx="50" cy="55" r="3.5" fill="#7fc48f"/><circle cx="52" cy="52" r="1.6" fill="#f4a6b8"/><path d="M32 20l1.2 2.6 2.6 1.2-2.6 1.2L32 27.6l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#fff" opacity=".85"/></svg></button>
+  <h1 class="h1s" id="shtitle"></h1>
+  <div class="bar"><input id="q" type="search" placeholder="Search title, author or genre" aria-label="Search books"><button class="btn" data-go="add" type="button">Add a book</button></div>
+  <div id="list"></div>
+</div></div>
+
+<div id="finish" class="screen"><div class="wrap main pg" id="fin"></div></div>
+
+<div id="add" class="screen"><div class="wrap main pg">
+  <h1 class="h1s">Add a book</h1>
+  <form class="card" id="f" novalidate>
+    <div><label for="ft">Title</label><input id="ft" required maxlength="120"></div>
+    <div><label for="fa">Author</label><input id="fa" required maxlength="80"></div>
+    <div><label for="fg">Genre</label><select id="fg"></select></div>
+    <div id="fown" hidden><label for="fo">Your genre</label><input id="fo" maxlength="40"></div>
+    <div><label for="fs">Shelf</label><select id="fs"><option value="want">Want to read</option><option value="reading">Reading now</option><option value="done">Finished</option></select></div>
+    <p class="err" id="adderr" role="alert"></p><div class="acts"><button class="btn" type="submit">Save book</button><button class="btn ghost" id="cancel" type="button">Cancel</button></div>
+  </form>
+</div></div>
+
+<div id="style" class="screen"><div class="wrap main pg">
+  <button class="homebtn" data-go="" type="button" aria-label="Back to Bookish home"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="smoke" fill="#b9b3c8"><circle class="s1" cx="44" cy="14" r="3"/><circle class="s2" cx="46" cy="10" r="2.6"/><circle class="s3" cx="44" cy="6" r="2.2"/></g><rect x="40" y="16" width="8" height="16" rx="1.5" fill="#b9744f"/><rect x="39" y="15" width="10" height="3" rx="1.5" fill="#9a5a3a"/><rect x="12" y="30" width="40" height="26" rx="4" fill="#fff3e0"/><path d="M7 33L32 12l25 21q1 3-3 3H10q-4 0-3-3z" style="fill:var(--brand)"/><rect x="38" y="40" width="9" height="9" rx="2" fill="#ffd36e"/><path d="M42.5 40v9M38 44.5h9" stroke="#e8a93a" stroke-width="1.2"/><path d="M19 56V45a5 5 0 0 1 10 0v11z" fill="#8a5a3c"/><circle cx="26" cy="50" r="1" fill="#ffd36e"/><circle cx="14" cy="55" r="3.5" fill="#7fc48f"/><circle cx="50" cy="55" r="3.5" fill="#7fc48f"/><circle cx="52" cy="52" r="1.6" fill="#f4a6b8"/><path d="M32 20l1.2 2.6 2.6 1.2-2.6 1.2L32 27.6l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#fff" opacity=".85"/></svg></button>
+  <h1 class="h1s">Style</h1>
+  <div class="card" style="display:grid;gap:10px">
+    <div id="pv" class="pv" aria-hidden="true"></div>
+    <div><h2>Light or dark</h2><div class="pick" id="modepick"></div></div><div><h2>Colour theme</h2><div class="pick" id="moodpick"></div></div>
+    <div><h2>Mascot</h2><div id="maspick"></div></div>
+    <div><h2>Your name</h2><input id="sname" maxlength="30" placeholder="Shown in your greeting" aria-label="Your name"></div>
+  </div>
+</div></div>
+<p class="err wrap" id="note" role="alert"></p>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+var KEY="book-tracker-v1",SK="book-tracker-style",B=[],TAB="reading",ST={mood:"auto",mascot:"capybara",name:"",mode:"auto"};
+var BASE=["Romance","Fantasy","Young adult","Mystery and thriller","Science fiction","Historical fiction","Literary fiction","Horror","Short stories","Poetry","Biography and memoir","Self-development","Non-fiction"];
+var SH={want:"Want to read",reading:"Reading now",done:"Finished"};
+var MOODS={auto:["Lavender (follows phone)","capybara"],rose:["Rose","cupcake"],forest:["Forest","bear"],midnight:["Midnight","bird"],sunrise:["Sunrise","lion"],ocean:["Ocean","fish"],mocha:["Mocha","hotchoc"]};
+function face(y,m){if(m===-1)return"";return '<g class="eyes" fill="#2a2236"><circle cx="49" cy="'+y+'" r="3.2"/><circle cx="71" cy="'+y+'" r="3.2"/></g><ellipse cx="42" cy="'+(y+8)+'" rx="5" ry="3" fill="#f4a6b8" opacity=".55"/><ellipse cx="78" cy="'+(y+8)+'" rx="5" ry="3" fill="#f4a6b8" opacity=".55"/>'+(m===0?'':'<path class="mc" d="M55 '+(y+9)+'q5 5 10 0" stroke="#2a2236" stroke-width="2" fill="none" stroke-linecap="round"/><path class="mo" d="M53 '+(y+8)+'q7 12 14 0z" fill="#2a2236"/><path class="mo" d="M55 '+(y+8)+'h10v2.4h-10z" fill="#fff"/>');}
+var NOSE='<ellipse cx="60" cy="61" rx="5" ry="3.4" fill="#2a2236"/>';
+function PAWS(c,nw){return '<ellipse cx="33" cy="92" rx="8" ry="6" fill="'+c+'"/><ellipse'+(nw?'':' class="wave"')+' cx="87" cy="92" rx="8" ry="6" fill="'+c+'"/>';}
+var MS={
+capybara:["Capybara",'<ellipse cx="60" cy="94" rx="30" ry="17" fill="#a3763f"/><circle cx="36" cy="36" r="8" fill="#a3763f"/><circle cx="36" cy="36" r="4" fill="#7b5430"/><circle cx="84" cy="36" r="8" fill="#a3763f"/><circle cx="84" cy="36" r="4" fill="#7b5430"/><ellipse cx="60" cy="58" rx="31" ry="26" fill="#b98a57"/><ellipse cx="60" cy="40" rx="20" ry="7" fill="#cfa070" opacity=".55"/><ellipse cx="60" cy="68" rx="18" ry="12" fill="#cfa070"/><ellipse cx="54" cy="62" rx="2.4" ry="1.8" fill="#3b2614"/><ellipse cx="66" cy="62" rx="2.4" ry="1.8" fill="#3b2614"/><path class="mc" d="M54 69q6 5 12 0" fill="none" stroke="#3b2614" stroke-width="2" stroke-linecap="round"/><path class="mo" d="M54 68q6 9 12 0z" fill="#3b2614"/><path class="mo" d="M57.5 68.4h5v3h-5z" fill="#fff"/><g fill="#8a6338"><circle cx="50" cy="71" r="1"/><circle cx="53" cy="74" r="1"/><circle cx="70" cy="71" r="1"/><circle cx="67" cy="74" r="1"/></g>',52,0,PAWS("#a3763f")],
+bear:["Bear",'<ellipse cx="60" cy="94" rx="30" ry="17" fill="#7a4d31"/><circle cx="35" cy="32" r="10" fill="#8a5a3c"/><circle cx="35" cy="32" r="5.5" fill="#d8a27c"/><circle cx="85" cy="32" r="10" fill="#8a5a3c"/><circle cx="85" cy="32" r="5.5" fill="#d8a27c"/><circle cx="60" cy="58" r="30" fill="#8a5a3c"/><ellipse cx="60" cy="40" rx="17" ry="7" fill="#a06c47" opacity=".55"/><ellipse cx="60" cy="68" rx="14" ry="11" fill="#dbb08a"/><path d="M54 61h12q0 7-6 9q-6-2-6-9z" fill="#2a2236"/><ellipse cx="57.5" cy="63" rx="2" ry="1" fill="#fff" opacity=".5"/><path class="mc" d="M60 70v3q-4 4-8 1M60 73q4 4 8 1" fill="none" stroke="#2a2236" stroke-width="2" stroke-linecap="round"/><path class="mo" d="M52 73q8 11 16 0z" fill="#2a2236"/><path class="mo" d="M54 73h12v2.2H54z" fill="#fff"/><path class="mo" d="M57 78.5q3 3.5 6 0z" fill="#f08a9a"/>',50,0,PAWS("#7a4d31")],
+bird:["Bird",'<ellipse cx="60" cy="94" rx="30" ry="17" fill="#5aa0d4"/><path d="M52 32q-3-13 4-16q3 7 0 16zM60 30q-1-15 6-16q1 8-3 16zM67 32q4-10 11-8q-4 8-9 11z" fill="#4f98cf"/><g class="flap"><ellipse cx="29" cy="62" rx="8" ry="16" fill="#4f98cf" transform="rotate(-12 29 62)"/></g><g class="flap f2"><ellipse cx="91" cy="62" rx="8" ry="16" fill="#4f98cf" transform="rotate(12 91 62)"/></g><circle cx="60" cy="58" r="30" fill="#6fb7e6"/><ellipse cx="60" cy="68" rx="21" ry="14" fill="#d6edfa"/><path d="M54 59q6-3 12 0l-6 10z" fill="#f4b04a"/><path d="M55 62q5 2 10 0" fill="none" stroke="#c97a14" stroke-width="1.6" stroke-linecap="round"/>',50,0,PAWS("#f2a73b",1)],
+dog:["Dog",'<ellipse cx="60" cy="94" rx="30" ry="17" fill="#c58f58"/><ellipse cx="34" cy="52" rx="9" ry="19" fill="#8c5a2b" transform="rotate(10 34 52)"/><ellipse cx="86" cy="52" rx="9" ry="19" fill="#8c5a2b" transform="rotate(-10 86 52)"/><ellipse cx="60" cy="58" rx="27" ry="26" fill="#d9a46b"/><path d="M60 33q-7 14-7 30h14q0-16-7-30z" fill="#f6e3c8"/><ellipse cx="60" cy="68" rx="14" ry="11" fill="#f1d4ad"/><ellipse cx="60" cy="62" rx="6" ry="4" fill="#2a2236"/><ellipse cx="58" cy="60.8" rx="2" ry="1" fill="#fff" opacity=".5"/><path class="mc" d="M60 66v4q-5 4-10 1M60 70q5 4 10 1" fill="none" stroke="#2a2236" stroke-width="2" stroke-linecap="round"/><path class="mo" d="M52 70q8 12 16 0z" fill="#2a2236"/><path class="mo" d="M54 70h12v2.2H54z" fill="#fff"/><path class="mo" d="M56 76q4 5 8 0z" fill="#f08a9a"/>',52,0,PAWS("#c58f58")],
+lion:["Lion",'<ellipse cx="60" cy="96" rx="28" ry="16" fill="#d99a38"/><g fill="#b9731a"><circle cx="92" cy="58" r="11"/><circle cx="84.5" cy="78.6" r="11"/><circle cx="65.6" cy="89.5" r="11"/><circle cx="44" cy="85.7" r="11"/><circle cx="29.9" cy="69" r="11"/><circle cx="29.9" cy="47" r="11"/><circle cx="44" cy="30.3" r="11"/><circle cx="65.6" cy="26.5" r="11"/><circle cx="84.5" cy="37.4" r="11"/></g><circle cx="60" cy="58" r="31" fill="#c9801f"/><circle cx="38" cy="34" r="7" fill="#e0a94a"/><circle cx="38" cy="34" r="3.5" fill="#c9801f"/><circle cx="82" cy="34" r="7" fill="#e0a94a"/><circle cx="82" cy="34" r="3.5" fill="#c9801f"/><circle cx="60" cy="58" r="25" fill="#efc16b"/><path d="M52 34q8 9 16 0q-1 9-8 9q-7 0-8-9z" fill="#c9801f"/><ellipse cx="60" cy="68" rx="12" ry="9" fill="#f8dfa6"/><path d="M54 60h12l-6 7z" fill="#7a4a1d"/><path class="mc" d="M60 67v3q-5 4-9 1M60 70q5 4 9 1" fill="none" stroke="#7a4a1d" stroke-width="2" stroke-linecap="round"/><path class="mo" d="M52 70q8 11 16 0z" fill="#5a3416"/><path class="mo" d="M54 70h12v2.2H54z" fill="#fff"/>',50,0,PAWS("#d99a38")],
+fish:["Fish",'<circle class="bub" cx="16" cy="46" r="3" fill="none" stroke="#7fb8dc" stroke-width="1.8"/><circle class="bub b2" cx="11" cy="36" r="2" fill="none" stroke="#7fb8dc" stroke-width="1.8"/><circle class="bub b3" cx="20" cy="40" r="1.6" fill="none" stroke="#7fb8dc" stroke-width="1.8"/><path class="tail" d="M86 58L110 36Q103 58 110 80z" fill="#ff7f50"/><path d="M44 36q12-14 26 0z" fill="#ff7f50"/><ellipse cx="58" cy="58" rx="32" ry="24" fill="#ff9a6c"/><ellipse cx="54" cy="67" rx="22" ry="9" fill="#ffd0b5" opacity=".7"/><path d="M62 48q5 4 0 8M73 53q5 4 0 8M63 63q5 4 0 8" fill="none" stroke="#e8683a" stroke-width="2" stroke-linecap="round"/><path d="M49 46q-5 12 0 24" fill="none" stroke="#e8683a" stroke-width="2.5" stroke-linecap="round"/><path d="M58 68q-8 5-3 11q8-2 9-8z" fill="#ff7f50"/><g class="eyes"><circle cx="40" cy="52" r="7" fill="#fff"/><circle cx="39" cy="52" r="4" fill="#2a2236"/><circle cx="37.5" cy="50.5" r="1.3" fill="#fff"/></g><ellipse cx="41" cy="64" rx="4" ry="2.6" fill="#f4a6b8" opacity=".6"/><path class="mc" d="M28 62q5 5 10 1" fill="none" stroke="#2a2236" stroke-width="2" stroke-linecap="round"/><ellipse class="mo" cx="31" cy="63.5" rx="2.6" ry="2.3" fill="#2a2236"/>',54,-1],
+cinroll:["Cinnamon roll",'<circle cx="60" cy="60" r="33" fill="#d89a5b"/><circle cx="60" cy="60" r="12" fill="none" stroke="#9a5a2b" stroke-width="4"/><circle cx="60" cy="60" r="24" fill="none" stroke="#9a5a2b" stroke-width="4"/><ellipse cx="60" cy="60" rx="22" ry="20" fill="#fff6ea" opacity=".95"/>',56],
+cupcake:["Cupcake",'<path d="M34 64h52l-8 34H42z" fill="#e8708f"/><path d="M30 66q-4-22 14-24q2-16 16-16t16 16q18 2 14 24z" fill="#ffd6e2"/><circle cx="60" cy="24" r="6" fill="#d6304a"/>',52],
+danish:["Danish",'<rect x="28" y="30" width="64" height="58" rx="20" fill="#e0a85a"/><rect x="42" y="42" width="36" height="34" rx="10" fill="#fff1c9"/>',54],
+hotchoc:["Hot chocolate",'<path d="M80 52q18 0 18 14q0 14-18 14" fill="none" stroke="#f2e6d8" stroke-width="7"/><rect x="30" y="38" width="52" height="52" rx="12" fill="#f2e6d8"/><ellipse cx="56" cy="38" rx="26" ry="7" fill="#6b3f26"/><rect x="42" y="30" width="12" height="9" rx="4" fill="#fff"/><rect x="58" y="29" width="12" height="9" rx="4" fill="#fff"/><path class="steam" d="M46 22q-5-7 0-13" fill="none" stroke="#b9a8c8" stroke-width="3" stroke-linecap="round"/><path class="steam s2" d="M64 22q-5-7 0-13" fill="none" stroke="#b9a8c8" stroke-width="3" stroke-linecap="round"/>',62],
+tea:["Tea",'<path d="M80 50q16 0 16 12q0 12-16 12" fill="none" stroke="#d9d2e6" stroke-width="6"/><ellipse cx="56" cy="90" rx="34" ry="6" fill="#d9d2e6"/><path d="M30 44h52q0 40-26 40t-26-40z" fill="#f6f3fa"/><ellipse cx="56" cy="44" rx="26" ry="6" fill="#c98a4a"/><path class="steam" d="M46 34q-5-7 0-13" fill="none" stroke="#b9a8c8" stroke-width="3" stroke-linecap="round"/><path class="steam s2" d="M64 34q-5-7 0-13" fill="none" stroke="#b9a8c8" stroke-width="3" stroke-linecap="round"/>',62]};
+var GROUPS=[["Animals",["capybara","bear","bird","dog","lion","fish"]],["Sweet treats",["cinroll","cupcake","danish"]],["Hot drinks",["hotchoc","tea"]]];
+var BOOK='<path d="M26 90l34-8 34 8v18l-34-8-34 8z" style="fill:var(--brand)"/><path d="M60 82v18" style="stroke:var(--panel)" stroke-width="2"/>';
+var LAST="",FB=null,FR=0;
+var MQ=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+function eff(){return ST.mode==="light"?"light":ST.mode==="dark"?"dark":(MQ&&MQ.matches?"dark":"light");}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function p(n){return n<10?"0"+n:""+n;}
+function today(){var d=new Date();return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function fmt(d){return d?new Date(d+"T00:00:00").toLocaleDateString():"not set";}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(Array.isArray(d))B=d;}var s=localStorage.getItem(SK);if(s){var o=JSON.parse(s);if(o&&MOODS[o.mood]&&MS[o.mascot]){ST=o;ST.mode=ST.mode||"auto";}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B));localStorage.setItem(SK,JSON.stringify(ST));$("note").textContent="";}catch(e){$("note").textContent="Couldn’t save in this browser. Your changes will be lost when you close the page.";toast("Couldn’t save in this browser");}}
+function genres(){var g=BASE.slice();B.forEach(function(b){if(b.genre&&g.indexOf(b.genre)<0)g.push(b.genre);});return g;}
+function fillGenres(){$("fg").innerHTML=genres().map(function(g){return "<option>"+esc(g)+"</option>";}).join("")+"<option value=\"__own\">Other (type my own)</option>";}
+var SW={auto:["#fbf7f1","#4a2f7f"],rose:["#fdf4f6","#a8325e"],forest:["#f2f6f0","#2e6a45"],midnight:["#0e1322","#86a8ff"],sunrise:["#fff8ec","#b8520c"],ocean:["#eef6fa","#17688a"],mocha:["#f6efe9","#6b3f26"]};
+function pickers(){
+  $("modepick").innerHTML=[["auto","Auto (phone)"],["light","Light"],["dark","Dark"]].map(function(x){return '<button type="button" class="opt" data-md="'+x[0]+'" aria-pressed="'+(ST.mode===x[0])+'">'+x[1]+'</button>';}).join("");
+  $("moodpick").innerHTML=Object.keys(MOODS).map(function(k){return '<button type="button" class="opt" data-mood="'+k+'" aria-pressed="'+(ST.mood===k)+'"><span class="sw"><i style="background:'+SW[k][0]+'"></i><i style="background:'+SW[k][1]+'"></i></span>'+MOODS[k][0].replace("(follows phone)","(auto)")+'</button>';}).join("");
+  $("maspick").innerHTML=GROUPS.map(function(g){return '<p class="meta" style="margin:10px 0 6px">'+g[0]+'</p><div class="pick">'+g[1].map(function(k){var m=MS[k];return '<button type="button" class="opt" data-mas="'+k+'" aria-pressed="'+(ST.mascot===k)+'"><svg viewBox="0 0 120 120" aria-hidden="true">'+m[1]+face(m[2],m[3])+BOOK+(m[4]||"")+'</svg>'+m[0]+'</button>';}).join("")+'</div>';}).join("");
+  $("pv").innerHTML=$("mascot").innerHTML;
+}
+function style(){
+  var r=document.documentElement;r.setAttribute("data-eff",eff());if(ST.mood==="auto")r.removeAttribute("data-mood");else r.setAttribute("data-mood",ST.mood);
+  var m=MS[ST.mascot];$("mascot").innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="'+m[0]+' mascot reading a book">'+m[1]+face(m[2],m[3])+BOOK+(m[4]||"")+'</svg>';
+  var h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+  $("greet").textContent=g+(ST.name?", "+ST.name:"");
+  $("sname").value=ST.name;pickers();
+}
+function cont(){
+  var r=B.filter(function(b){return b.shelf==="reading";}).pop();
+  $("cont").innerHTML=r?'<div class="lbl">Continue reading</div><p class="t">'+esc(r.title)+'</p><div class="meta">'+esc(r.author)+'</div><div class="pb"><i><b style="width:'+r.pct+'%"></b></i><strong>'+r.pct+'%</strong></div>'
+    :'<div class="lbl">Continue reading</div><p class="t">Nothing in progress</p><div class="meta">Start a book to see your progress here.</div>';
+}
+function stats(){
+  var y=String(new Date().getFullYear()),m=[0,0,0,0,0,0,0,0,0,0,0,0],n=0,g={};
+  B.forEach(function(b){if(b.shelf!=="done")return;
+    if(b.finished&&b.finished.slice(0,4)===y){n++;m[parseInt(b.finished.slice(5,7),10)-1]++;}});
+  var fav="None yet",top=0,bestAvg=-1,bestL="";B.forEach(function(b){if(b.shelf==="done"&&b.genre){var o=g[b.genre]||(g[b.genre]={n:0,r:0,c:0,l:""});o.n++;if(b.rating){o.r+=b.rating;o.c++;}if((b.finished||"")>o.l)o.l=b.finished||"";}});Object.keys(g).forEach(function(k){var o=g[k],a=o.c?o.r/o.c:0;if(o.n>top||(o.n===top&&(a>bestAvg||(a===bestAvg&&o.l>bestL)))){top=o.n;bestAvg=a;bestL=o.l;fav=k;}});
+  var mx=Math.max.apply(null,m.concat([1])),L="JFMAMJJASOND";
+  $("year").innerHTML='<div class="row"><div><b>'+n+'</b><span>finished in '+y+'</span></div><div><b style="font-size:18px">'+esc(fav)+'</b><span>favourite genre'+(top?' · '+top+(top===1?' book':' books'):'')+'</span></div></div><div class="months" aria-label="Books finished per month">'+
+    m.map(function(c,i){return '<div class="m">'+(c?c:"")+'<i style="height:'+Math.round(c/mx*40)+'px"></i>'+L[i]+'</div>';}).join("")+'</div>';
+}
+function shelves(){
+  $("shelves").innerHTML=[["reading","reading","Reading now"],["want","want","Want to read"],["finished","done","Finished"]].map(function(s){
+    var l=B.filter(function(b){return b.shelf===s[1];}),last=l.length?l[l.length-1].title:"Nothing yet";
+    return '<button type="button" class="card shelf" data-go="'+s[0]+'"><span><b class="t">'+s[2]+'</b><span class="meta" style="display:block">'+esc(last)+'</span></span><span class="cnt">'+l.length+' ›</span></button>';}).join("");
+}
+function starsRO(n){var s="";for(var i=1;i<=5;i++)s+='<span style="color:'+(n>=i?"var(--star)":"var(--line)")+'">★</span>';return s;}
+function card(b){
+  var h='<div class="card"><p class="t">'+esc(b.title)+'</p><div class="meta">'+esc(b.author)+(b.genre?' · '+esc(b.genre):'')+'</div>';
+  if(b.shelf==="reading"){
+    h+='<div class="prog"><input type="range" min="0" max="100" step="5" value="'+b.pct+'" data-pct="'+b.id+'" aria-label="Progress"><span>'+b.pct+'%</span></div>'
+     +'<div class="dates"><div><label>Started</label><input type="date" data-d="started" data-id="'+b.id+'" value="'+esc(b.started||"")+'"></div></div>'
+     +'<div class="acts"><button class="btn" data-go="finish-'+b.id+'" type="button">Mark finished</button>';
+  }else if(b.shelf==="done"){
+    h+='<div class="stars ro" role="img" aria-label="'+(b.rating||0)+' out of 5 stars">'+starsRO(b.rating||0)+'</div>'
+     +(b.review?'<p class="rev">'+esc(b.review)+'</p>':'<p class="meta">No review yet.</p>')
+     +'<div class="meta">Started '+fmt(b.started)+' · Finished '+fmt(b.finished)+'</div>'
+     +'<div class="acts"><button class="btn" data-go="finish-'+b.id+'" type="button">Edit rating and review</button>';
+  }else{h+='<div class="acts"><button class="btn" data-start="'+b.id+'" type="button">Start reading</button>';}
+  h+='<select data-move="'+b.id+'" aria-label="Move to shelf"><option value="">Move to…</option>'+Object.keys(SH).filter(function(k){return k!==b.shelf;}).map(function(k){return '<option value="'+k+'">'+SH[k]+'</option>';}).join("")+'</select>'
+   +'<button class="btn ghost" data-del="'+b.id+'" type="button">Delete</button></div></div>';
+  return h;
+}
+function list(){
+  var q=$("q").value.toLowerCase();
+  $("shtitle").textContent=SH[TAB];
+  var l=B.filter(function(b){return b.shelf===TAB&&(!q||(b.title+b.author+(b.genre||"")+(b.review||"")).toLowerCase().indexOf(q)>-1);});
+  if(TAB==="done")l.sort(function(a,b){return (b.finished||"").localeCompare(a.finished||"");});else l.reverse();
+  var msg={reading:"Nothing in progress. Start a book from your Want to read shelf, or add one.",want:"Your reading wish list is empty. Add a book you’d like to read.",done:"No finished books yet. Mark a book finished to add your rating and review."}[TAB];
+  $("list").innerHTML=l.length?l.map(card).join(""):'<div class="empty">'+(q?"No books match your search.":msg)+'</div>';
+}
+function all(){style();cont();stats();shelves();list();}
+function find(id){for(var i=0;i<B.length;i++)if(String(B[i].id)===String(id))return B[i];}
+function moveTo(b,s){
+  if(s==="reading"){if(!b.started)b.started=today();if(b.shelf==="done")b.finished="";if(b.pct>=100)b.pct=0;}
+  if(s==="done"){b.pct=100;if(!b.started)b.started=today();if(!b.finished)b.finished=today();}
+  b.shelf=s;
+}
+function drawStars(){var s="";for(var i=1;i<=5;i++)s+='<button type="button" class="'+(FR>=i?"on":"")+'" data-fr="'+i+'" aria-label="'+i+' star'+(i>1?"s":"")+'">★</button>';$("finstars").innerHTML=s;}
+function finishView(id){
+  var b=find(id);if(!b){go("");return;}
+  FB=b;FR=b.rating||0;
+  $("fin").innerHTML='<button class="btn ghost" id="fincancel" type="button">Cancel</button><h1 class="h1s">'+(b.shelf==="done"?"Edit your review":"You finished a book!")+'</h1>'
+   +'<div class="card"><p class="t">'+esc(b.title)+'</p><div class="meta">'+esc(b.author)+'</div>'
+   +'<h2 style="margin-top:14px">Your rating</h2><div class="stars" id="finstars" role="group" aria-label="Rating"></div>'
+   +'<h2>Your review</h2><textarea id="finrev" maxlength="500" placeholder="What did you think?" aria-label="Your review">'+esc(b.review||"")+'</textarea>'
+   +'<div class="dates"><div><label for="finst">Started</label><input type="date" id="finst" value="'+esc(b.started||today())+'"></div><div><label for="finen">Finished</label><input type="date" id="finen" value="'+esc(b.finished||today())+'"></div></div>'
+   +'<div class="acts"><button class="btn" id="finsave" type="button">Save to finished books</button></div></div>';
+  drawStars();
+}
+function route(h){
+  if(typeof h!=="string")h=location.hash.replace("#","");var v="home",m;
+  if(h==="reading"||h==="want"||h==="finished"){v="shelf";var nt=h==="finished"?"done":h;if(nt!==TAB||document.body.getAttribute("data-view")!=="shelf")$("q").value="";TAB=nt;LAST=h;}
+  else if(h==="add"){v="add";fillGenres();$("fs").value=TAB;}
+  else if(h==="style"){v="style";}
+  else if((m=/^finish-(\d+)$/.exec(h))){v="finish";}
+  else{LAST="";}
+  all();
+  if(v==="finish")finishView(m[1]);
+  document.body.setAttribute("data-view",v);
+  window.scrollTo(0,0);
+}
+function go(h){try{location.hash=h;}catch(e){}route(h);}
+var TT;function toast(t){var el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(TT);TT=setTimeout(function(){el.classList.remove("show");},2600);}
+window.addEventListener("hashchange",function(){route();});
+document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)go(g.getAttribute("data-go"));});
+$("modepick").onclick=function(e){var b=e.target.closest("[data-md]");if(!b)return;ST.mode=b.getAttribute("data-md");save();style();};
+if(MQ&&MQ.addEventListener)MQ.addEventListener("change",function(){if(ST.mode==="auto")style();});
+$("moodpick").onclick=function(e){var b=e.target.closest("[data-mood]");if(!b)return;ST.mood=b.getAttribute("data-mood");ST.mascot=MOODS[ST.mood][1];save();style();};
+$("maspick").onclick=function(e){var b=e.target.closest("[data-mas]");if(!b)return;ST.mascot=b.getAttribute("data-mas");save();style();};
+$("sname").onchange=function(){ST.name=this.value.trim();save();style();};
+$("q").oninput=list;
+$("cancel").onclick=function(){$("f").reset();$("fown").hidden=true;go(LAST);};
+$("fg").onchange=function(){$("fown").hidden=this.value!=="__own";};
+$("f").onsubmit=function(e){e.preventDefault();var er=$("adderr");if(!$("ft").value.trim()||!$("fa").value.trim()){er.textContent="Please fill in the title and author.";return;}if($("fg").value==="__own"&&!$("fo").value.trim()){er.textContent="Type your genre, or pick one from the list.";return;}er.textContent="";
+  var g=$("fg").value==="__own"?$("fo").value.trim():$("fg").value,s=$("fs").value;
+  var b={id:Date.now(),title:$("ft").value.trim(),author:$("fa").value.trim(),genre:g,shelf:"want",pct:0,started:"",finished:"",rating:0,review:""};
+  moveTo(b,s);if(s==="want"){b.started="";}B.push(b);save();toast("Saved “"+b.title+"”");this.reset();$("fown").hidden=true;
+  go(s==="done"?"finish-"+b.id:(s==="reading"?"reading":"want"));};
+$("fin").addEventListener("click",function(e){var t=e.target;
+  if(t.getAttribute("data-fr")){var v=parseInt(t.getAttribute("data-fr"),10);FR=FR===v?0:v;drawStars();return;}
+  if(t.id==="fincancel"){go(LAST||"reading");return;}
+  if(t.id==="finsave"){FB.rating=FR;FB.review=$("finrev").value.trim();FB.started=$("finst").value;FB.finished=$("finen").value||today();FB.pct=100;FB.shelf="done";save();toast("Saved to finished books");go("finished");}});
+$("list").addEventListener("input",function(e){if(e.target.getAttribute("data-pct"))e.target.nextElementSibling.textContent=e.target.value+"%";});
+$("list").addEventListener("change",function(e){var t=e.target,b;
+  if(t.getAttribute("data-pct")){b=find(t.getAttribute("data-pct"));b.pct=parseInt(t.value,10);save();cont();return;}
+  if(t.getAttribute("data-d")){b=find(t.getAttribute("data-id"));b[t.getAttribute("data-d")]=t.value;save();stats();return;}
+  if(t.getAttribute("data-move")&&t.value){var id=t.getAttribute("data-move");if(t.value==="done"){t.value="";go("finish-"+id);return;}
+    moveTo(find(id),t.value);save();all();}});
+$("list").addEventListener("click",function(e){var t=e.target,id;
+  if((id=t.getAttribute("data-start"))){moveTo(find(id),"reading");save();all();return;}
+  if((id=t.getAttribute("data-del"))){if(t.getAttribute("data-sure")!==id){t.textContent="Confirm delete";t.setAttribute("data-sure",id);return;}
+    B=B.filter(function(x){return String(x.id)!==id;});save();all();}});
+load();route();
+})();
+</script>
+</body>
+</html>
